@@ -1,141 +1,227 @@
 import { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { Header } from './components/Header/Header';
+import Header from './components/Header/Header';
 import ProductCard from './components/ProductCard/ProductCard';
 import Cart from './components/Cart/Cart';
-import type { Product } from './types';
- 
+import { Product } from './types';
+
+// Estilos principais
 const AppContainer = styled.div`
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color:rgb(255, 255, 255);
 `;
- 
-const MainContent = styled.main`
+
+const Main = styled.main`
   max-width: 1400px;
   margin: 0 auto;
   padding: 2rem;
 `;
- 
-const ProductGrid = styled.div`
+
+const PageTitle = styled.h1`
+  font-size: 2.5rem;
+  color:rgb(0, 0, 0);
+  text-align: center;
+  margin-bottom: 0.5rem;
+`;
+
+const Subtitle = styled.p`
+  text-align: center;
+  color:rgb(85, 86, 86);
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+`;
+
+const Filters = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+`;
+
+const FilterBtn = styled.button<{ $active: boolean }>`
+  padding: 0.7rem 1.5rem;
+  border: 2px solid ${props => props.$active ? '#3498db' : '#ddd'};
+  background-color: ${props => props.$active ? '#3498db' : 'white'};
+  color: ${props => props.$active ? 'white' : '#2c3e50'};
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: 600;
+  text-transform: capitalize;
+  
+  &:hover {
+    border-color:rgb(5, 5, 5);
+  }
+`;
+
+const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 2rem;
-  margin-top: 2rem;
 `;
- 
-const Title = styled.h1`
-  font-size: 2.5rem;
-  color: #333;
-  margin-bottom: 1rem;
-`;
- 
-const LoadingMessage = styled.div`
+
+const Loading = styled.div`
   text-align: center;
-  font-size: 1.5rem;
-  color: #666;
-  padding: 4rem;
+  padding: 4rem 2rem;
+  color: #7f8c8d;
+  font-size: 1.2rem;
 `;
- 
+
 function App() {
+  // Estados do app
   const [products, setProducts] = useState<Product[]>([]);
-  const [cartItems, setCartItems] = useState<Product[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
+  const [cart, setCart] = useState<Product[]>([]);
+  const [showCart, setShowCart] = useState(false);
   const [loading, setLoading] = useState(true);
- 
-  // Carregar produtos da API
+  const [category, setCategory] = useState<string>('all');
+  const [categories, setCategories] = useState<string[]>([]);
+
+  // Carrega os produtos quando o app inicia
   useEffect(() => {
+    // Pega os produtos da API
     fetch('https://fakestoreapi.com/products')
-      .then(res => res.json())
+      .then(response => response.json())
       .then(data => {
         setProducts(data);
+        setFilteredProducts(data);
+        
+        // Pega todas as categorias
+        const cats = data.map((p: Product) => p.category);
+        const uniqueCats: string[] = Array.from(new Set<string>(cats));
+        setCategories(['all', ...uniqueCats]);
+        
         setLoading(false);
       })
       .catch(error => {
-        console.error('Erro ao carregar produtos:', error);
+        console.error('Erro:', error);
         setLoading(false);
       });
   }, []);
- 
-  // Carregar carrinho do localStorage
+
+  // Carrega o carrinho do localStorage
   useEffect(() => {
-    const savedCart = localStorage.getItem('cart');
-    if (savedCart) {
-      setCartItems(JSON.parse(savedCart));
+    const saved = localStorage.getItem('cart');
+    if (saved) {
+      setCart(JSON.parse(saved));
     }
   }, []);
- 
-  // Salvar carrinho no localStorage
+
+  // Salva o carrinho no localStorage sempre que mudar
   useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(cartItems));
-  }, [cartItems]);
- 
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }, [cart]);
+
+  // Filtra produtos por categoria
+  useEffect(() => {
+    if (category === 'all') {
+      setFilteredProducts(products);
+    } else {
+      const filtered = products.filter(p => p.category === category);
+      setFilteredProducts(filtered);
+    }
+  }, [category, products]);
+
+  // Adiciona produto no carrinho
   const addToCart = (product: Product) => {
-    const existingItem = cartItems.find(item => item.id === product.id);
+    // Verifica se o produto já está no carrinho
+    const exists = cart.find(item => item.id === product.id);
     
-    if (existingItem) {
-      setCartItems(cartItems.map(item =>
+    if (exists) {
+      // Se já existe, aumenta a quantidade
+      const updated = cart.map(item =>
         item.id === product.id
           ? { ...item, quantity: (item.quantity || 1) + 1 }
           : item
-      ));
+      );
+      setCart(updated);
     } else {
-      setCartItems([...cartItems, { ...product, quantity: 1 }]);
+      // Se não existe, adiciona com quantidade 1
+      setCart([...cart, { ...product, quantity: 1 }]);
     }
   };
- 
-  const removeFromCart = (productId: number) => {
-    setCartItems(cartItems.filter(item => item.id !== productId));
+
+  // Remove produto do carrinho
+  const removeFromCart = (id: number) => {
+    const updated = cart.filter(item => item.id !== id);
+    setCart(updated);
   };
- 
-  const updateQuantity = (productId: number, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
+
+  // Atualiza quantidade
+  const updateQuantity = (id: number, qty: number) => {
+    if (qty <= 0) {
+      removeFromCart(id);
       return;
     }
     
-    setCartItems(cartItems.map(item =>
-      item.id === productId ? { ...item, quantity } : item
-    ));
+    const updated = cart.map(item =>
+      item.id === id ? { ...item, quantity: qty } : item
+    );
+    setCart(updated);
   };
- 
+
+  // Conta total de itens no carrinho
   const getTotalItems = () => {
-    return cartItems.reduce((total, item) => total + (item.quantity || 1), 0);
+    return cart.reduce((total, item) => total + (item.quantity || 1), 0);
   };
- 
+
+  if (loading) {
+    return (
+      <AppContainer>
+        <Header cartCount={0} onCartClick={() => {}} />
+        <Main>
+          <Loading>Carregando produtos...</Loading>
+        </Main>
+      </AppContainer>
+    );
+  }
+
   return (
     <AppContainer>
       <Header 
-        cartItemsCount={getTotalItems()}
-        onCartClick={() => setIsCartOpen(!isCartOpen)}
+        cartCount={getTotalItems()} 
+        onCartClick={() => setShowCart(!showCart)} 
       />
       
-      <MainContent>
-        <Title>Produtos em Destaque</Title>
+      <Main>
+        <PageTitle>Produtos em Destaque</PageTitle>
+        <Subtitle>Encontre os melhores produtos</Subtitle>
         
-        {loading ? (
-          <LoadingMessage>Carregando produtos...</LoadingMessage>
-        ) : (
-          <ProductGrid>
-            {products.map(product => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onAddToCart={addToCart}
-              />
-            ))}
-          </ProductGrid>
-        )}
-      </MainContent>
- 
+        {/* Botões de filtro */}
+        <Filters>
+          {categories.map(cat => (
+            <FilterBtn
+              key={cat}
+              $active={category === cat}
+              onClick={() => setCategory(cat)}
+            >
+              {cat === 'all' ? 'Todos' : cat}
+            </FilterBtn>
+          ))}
+        </Filters>
+        
+        {/* Grid de produtos */}
+        <Grid>
+          {filteredProducts.map(product => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAdd={addToCart}
+            />
+          ))}
+        </Grid>
+      </Main>
+
+      {/* Carrinho */}
       <Cart
-        isOpen={isCartOpen}
-        items={cartItems}
-        onClose={() => setIsCartOpen(false)}
-        onRemoveItem={removeFromCart}
-        onUpdateQuantity={updateQuantity}
+        show={showCart}
+        items={cart}
+        onClose={() => setShowCart(false)}
+        onRemove={removeFromCart}
+        onUpdateQty={updateQuantity}
       />
     </AppContainer>
   );
 }
- 
+
 export default App;

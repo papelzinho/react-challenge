@@ -1,190 +1,166 @@
 import styled from 'styled-components';
-import type { Product } from '../../types';
+import { Product } from '../../types';
 
-const CartOverlay = styled.div<{ $isOpen: boolean }>`
+// Fundo escuro
+const Overlay = styled.div<{ $show: boolean }>`
   position: fixed;
   top: 0;
+  left: 0;
   right: 0;
   bottom: 0;
-  left: 0;
   background-color: rgba(0, 0, 0, 0.5);
+  display: ${props => props.$show ? 'block' : 'none'};
   z-index: 999;
-  opacity: ${props => props.$isOpen ? '1' : '0'};
-  visibility: ${props => props.$isOpen ? 'visible' : 'hidden'};
-  transition: all 0.3s ease;
 `;
- 
-const CartContainer = styled.div<{ $isOpen: boolean }>`
+
+// Container do carrinho
+const CartBox = styled.div<{ $show: boolean }>`
   position: fixed;
   top: 0;
-  right: ${props => props.$isOpen ? '0' : '-100%'};
+  right: ${props => props.$show ? '0' : '-100%'};
   bottom: 0;
   width: 100%;
   max-width: 450px;
   background-color: white;
-  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.2);
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
   z-index: 1000;
   display: flex;
   flex-direction: column;
-  transition: right 0.3s ease;
+  transition: right 0.3s;
 `;
- 
-const CartHeader = styled.div`
+
+const Header = styled.div`
   padding: 1.5rem;
-  border-bottom: 2px solid #f0f0f0;
+  background-color: #2c3e50;
+  color: white;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #1a1a1a;
-  color: white;
 `;
- 
-const CartTitle = styled.h2`
+
+const Title = styled.h2`
   margin: 0;
   font-size: 1.5rem;
 `;
- 
-const CloseButton = styled.button`
+
+const CloseBtn = styled.button`
   background: none;
   border: none;
+  color: white;
   font-size: 1.8rem;
   cursor: pointer;
-  color: white;
-  padding: 0.5rem;
-  line-height: 1;
-  transition: transform 0.2s ease;
- 
+  
   &:hover {
-    transform: scale(1.1);
+    opacity: 0.8;
   }
 `;
- 
-const CartItems = styled.div`
+
+const Items = styled.div`
   flex: 1;
   overflow-y: auto;
   padding: 1.5rem;
 `;
- 
-const CartItem = styled.div`
+
+const Item = styled.div`
   display: flex;
   gap: 1rem;
   padding: 1rem;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid #ecf0f1;
   margin-bottom: 1rem;
- 
-  &:last-child {
-    border-bottom: none;
-  }
 `;
- 
-const ItemImage = styled.img`
+
+const ItemImg = styled.img`
   width: 80px;
   height: 80px;
   object-fit: contain;
-  background-color: #f8f8f8;
+  background-color: #f8f9fa;
   border-radius: 8px;
   padding: 0.5rem;
 `;
- 
+
 const ItemInfo = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 `;
- 
+
 const ItemTitle = styled.h4`
   margin: 0;
   font-size: 0.95rem;
-  color: #333;
-  line-height: 1.3;
+  color:rgb(0, 0, 0);
 `;
- 
+
 const ItemPrice = styled.span`
   font-size: 1.1rem;
   font-weight: bold;
-  color: #ff6b6b;
+  color:rgb(0, 0, 0);
 `;
- 
-const QuantityControls = styled.div`
+
+const Controls = styled.div`
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-top: auto;
 `;
- 
-const QuantityButton = styled.button`
-  background-color: #f0f0f0;
+
+const QtyBtn = styled.button`
+  background-color:rgb(0, 0, 0);
+  color: white;
   border: none;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: 4px;
   cursor: pointer;
-  font-size: 1rem;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
- 
+  
   &:hover {
-    background-color: #e0e0e0;
-  }
- 
-  &:active {
-    transform: scale(0.95);
+    background-color: #2980b9;
   }
 `;
- 
-const Quantity = styled.span`
+
+const Qty = styled.span`
   font-weight: 600;
   min-width: 30px;
   text-align: center;
 `;
- 
-const RemoveButton = styled.button`
-  background-color: #ff6b6b;
+
+const RemoveBtn = styled.button`
+  background-color: #e74c3c;
   color: white;
   border: none;
   padding: 0.4rem 0.8rem;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: pointer;
   font-size: 0.85rem;
   margin-left: auto;
-  transition: all 0.2s ease;
- 
+  
   &:hover {
-    background-color: #ff5252;
+    background-color: #c0392b;
   }
 `;
- 
-const CartFooter = styled.div`
+
+const Footer = styled.div`
   padding: 1.5rem;
-  border-top: 2px solid #f0f0f0;
-  background-color: #f8f8f8;
+  border-top: 2px solid #ecf0f1;
+  background-color: #f8f9fa;
 `;
- 
-const TotalContainer = styled.div`
+
+const Total = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   font-weight: bold;
 `;
- 
-const TotalLabel = styled.span`
-  color: #333;
-`;
- 
+// Cor do valor total //
 const TotalValue = styled.span`
-  color: #ff6b6b;
+  color:rgb(0, 0, 0);
   font-size: 1.8rem;
 `;
- 
-const CheckoutButton = styled.button`
+
+const CheckoutBtn = styled.button`
   width: 100%;
-  background-color: #1a1a1a;
+  background-color:rgb(0, 0, 0);
   color: white;
   border: none;
   padding: 1rem;
@@ -192,109 +168,94 @@ const CheckoutButton = styled.button`
   cursor: pointer;
   font-size: 1.1rem;
   font-weight: 600;
-  transition: all 0.3s ease;
- 
+
   &:hover {
-    background-color: #333;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    background-color:rgb(0, 0, 0);
   }
- 
+
   &:disabled {
-    background-color: #ccc;
+    background-color: #95a5a6;
     cursor: not-allowed;
-    transform: none;
   }
 `;
- 
-const EmptyCart = styled.div`
+
+const Empty = styled.div`
   text-align: center;
   padding: 3rem 1rem;
-  color: #999;
+  color: #7f8c8d;
   font-size: 1.1rem;
 `;
- 
+
 interface CartProps {
-  isOpen: boolean;
+  show: boolean;
   items: Product[];
   onClose: () => void;
-  onRemoveItem: (productId: number) => void;
-  onUpdateQuantity: (productId: number, quantity: number) => void;
+  onRemove: (id: number) => void;
+  onUpdateQty: (id: number, qty: number) => void;
 }
- 
-function Cart({ isOpen, items, onClose, onRemoveItem, onUpdateQuantity }: CartProps) {
-  const getTotal = () => {
-    return items.reduce((total, item) => {
-      return total + (item.price * (item.quantity || 1));
-    }, 0);
-  };
- 
-  const handleCheckout = () => {
-    if (items.length === 0) return;
-    alert('Funcionalidade de checkout será implementada em breve!');
-  };
- 
+
+function Cart({ show, items, onClose, onRemove, onUpdateQty }: CartProps) {
+  // Calcula o total
+  const total = items.reduce((sum, item) => {
+    return sum + (item.price * (item.quantity || 1));
+  }, 0);
+
   return (
     <>
-      <CartOverlay $isOpen={isOpen} onClick={onClose} />
-      <CartContainer $isOpen={isOpen}>
-        <CartHeader>
-          <CartTitle>Meu Carrinho</CartTitle>
-          <CloseButton onClick={onClose}>×</CloseButton>
-        </CartHeader>
- 
-        <CartItems>
+      <Overlay $show={show} onClick={onClose} />
+      <CartBox $show={show}>
+        <Header>
+          <Title>Meu Carrinho</Title>
+          <CloseBtn onClick={onClose}>×</CloseBtn>
+        </Header>
+
+        <Items>
           {items.length === 0 ? (
-            <EmptyCart>
+            <Empty>
               Seu carrinho está vazio 🛒
-              <br />
-              <br />
-              Adicione alguns produtos!
-            </EmptyCart>
+              <br /><br />
+              Adicione produtos!
+            </Empty>
           ) : (
             items.map(item => (
-              <CartItem key={item.id}>
-                <ItemImage src={item.image} alt={item.title} />
+              <Item key={item.id}>
+                <ItemImg src={item.image} alt={item.title} />
                 <ItemInfo>
                   <ItemTitle>{item.title}</ItemTitle>
                   <ItemPrice>R$ {item.price.toFixed(2)}</ItemPrice>
-                  <QuantityControls>
-                    <QuantityButton
-                      onClick={() => onUpdateQuantity(item.id, (item.quantity || 1) - 1)}
-                    >
+                  <Controls>
+                    <QtyBtn onClick={() => onUpdateQty(item.id, (item.quantity || 1) - 1)}>
                       -
-                    </QuantityButton>
-                    <Quantity>{item.quantity || 1}</Quantity>
-                    <QuantityButton
-                      onClick={() => onUpdateQuantity(item.id, (item.quantity || 1) + 1)}
-                    >
+                    </QtyBtn>
+                    <Qty>{item.quantity || 1}</Qty>
+                    <QtyBtn onClick={() => onUpdateQty(item.id, (item.quantity || 1) + 1)}>
                       +
-                    </QuantityButton>
-                    <RemoveButton onClick={() => onRemoveItem(item.id)}>
+                    </QtyBtn>
+                    <RemoveBtn onClick={() => onRemove(item.id)}>
                       Remover
-                    </RemoveButton>
-                  </QuantityControls>
+                    </RemoveBtn>
+                  </Controls>
                 </ItemInfo>
-              </CartItem>
+              </Item>
             ))
           )}
-        </CartItems>
- 
-        <CartFooter>
-          <TotalContainer>
-            <TotalLabel>Total:</TotalLabel>
-            <TotalValue>R$ {getTotal().toFixed(2)}</TotalValue>
-          </TotalContainer>
-          <CheckoutButton
-            onClick={handleCheckout}
+        </Items>
+
+        <Footer>
+          <Total>
+            <span>Total:</span>
+            <TotalValue>R$ {total.toFixed(2)}</TotalValue>
+          </Total>
+          <CheckoutBtn 
             disabled={items.length === 0}
+            onClick={() => alert('Checkout em desenvolvimento!')}
           >
             Finalizar Compra
-          </CheckoutButton>
-        </CartFooter>
-      </CartContainer>
+          </CheckoutBtn>
+        </Footer>
+      </CartBox>
     </>
   );
 }
- 
+
 export default Cart;

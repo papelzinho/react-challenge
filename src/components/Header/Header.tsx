@@ -1,15 +1,16 @@
 import styled from 'styled-components';
- 
+
+// Componente do cabeçalho
 const HeaderContainer = styled.header`
-  background-color: #1a1a1a;
+  background-color:rgb(10, 10, 10);
   color: white;
   padding: 1.5rem 2rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   position: sticky;
   top: 0;
   z-index: 100;
 `;
- 
+
 const HeaderContent = styled.div`
   max-width: 1400px;
   margin: 0 auto;
@@ -17,20 +18,19 @@ const HeaderContent = styled.div`
   justify-content: space-between;
   align-items: center;
 `;
- 
+// Logo Loja do Edu //
 const Logo = styled.h1`
   font-size: 1.8rem;
   font-weight: bold;
   margin: 0;
-  cursor: pointer;
   
   span {
-    color: #ff6b6b;
+    color:rgb(118, 118, 118);
   }
 `;
- 
+
 const CartButton = styled.button`
-  background-color: #ff6b6b;
+  background-color:rgb(64, 62, 67);
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -41,46 +41,37 @@ const CartButton = styled.button`
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  transition: all 0.3s ease;
-  position: relative;
- 
+
   &:hover {
-    background-color: #ff5252;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
-  }
- 
-  &:active {
-    transform: translateY(0);
+    background-color:rgb(183, 170, 170);
   }
 `;
- 
-const CartBadge = styled.span`
-  background-color: #fff;
-  color: #ff6b6b;
+
+const Badge = styled.span`
+  background-color: #e74c3c;
+  color: white;
   border-radius: 50%;
   padding: 0.2rem 0.5rem;
   font-size: 0.8rem;
-  font-weight: bold;
   min-width: 20px;
   text-align: center;
 `;
- 
+
 interface HeaderProps {
-  cartItemsCount: number;
+  cartCount: number;
   onCartClick: () => void;
 }
 
-export function Header({ cartItemsCount, onCartClick }: HeaderProps) {
+function Header({ cartCount, onCartClick }: HeaderProps) {
   return (
     <HeaderContainer>
       <HeaderContent>
         <Logo>
-          <span>Shop</span>Desafio
+          Loja do<span> Edu</span>
         </Logo>
         <CartButton onClick={onCartClick}>
-          🛒 Carrinho
-          {cartItemsCount > 0 && <CartBadge>{cartItemsCount}</CartBadge>}
+          🛒  Meu Carrinho
+          {cartCount > 0 && <Badge>{cartCount}</Badge>}
         </CartButton>
       </HeaderContent>
     </HeaderContainer>
